@@ -1,0 +1,49 @@
+# Theme: both palettes are defined, so the app follows the viewer's system
+# light/dark setting automatically.
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+codeFont = "monospace"
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#E11D48"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F8"
+textColor = "#111827"
+borderColor = "#E4E7EC"
+dataframeBorderColor = "#EEF0F3"
+dataframeHeaderBackgroundColor = "#F8F9FB"
+linkColor = "#E11D48"
+redColor = "#E11D48"
+orangeColor = "#EA580C"
+yellowColor = "#D97706"
+greenColor = "#059669"
+blueColor = "#2563EB"
+chartCategoricalColors = ["#E11D48", "#64748B", "#F59E0B", "#0EA5E9", "#10B981", "#8B5CF6"]
+
+[theme.dark]
+primaryColor = "#F43F5E"
+backgroundColor = "#0C0E13"
+secondaryBackgroundColor = "#161A22"
+textColor = "#E7E9EE"
+borderColor = "#262B36"
+dataframeBorderColor = "#20242E"
+dataframeHeaderBackgroundColor = "#141820"
+linkColor = "#FB7185"
+redColor = "#F43F5E"
+orangeColor = "#FB923C"
+yellowColor = "#FBBF24"
+greenColor = "#34D399"
+blueColor = "#60A5FA"
+chartCategoricalColors = ["#F43F5E", "#94A3B8", "#FBBF24", "#38BDF8", "#34D399", "#A78BFA"]
