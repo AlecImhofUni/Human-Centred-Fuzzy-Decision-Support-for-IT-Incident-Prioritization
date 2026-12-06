@@ -1,11 +1,77 @@
 # FuzzyDesk
-Human-Centred Fuzzy Decision Support for IT Incident Prioritization
 
-## Final model
-Extended V3 is the sole operational model. The baseline and Extended V1 are retained for comparative evaluation. V3 uses severity, service criticality and affected users to compute importance, then combines importance with urgency using the original priority subsystem. A blocked main service bypasses inference and receives score 10. V3 was selected for its more structured inputs, not improved exact-match rates. Intermediate iterations are not independently documented as V2.
+**Human-Centred Fuzzy Decision Support for IT Incident Prioritization**
 
-## Run locally (Windows PowerShell)
-Open the folder containing app.py in VS Code and run:
+[**Open the live application**](https://human-centred-fuzzy-decision-support-for-it-incident.streamlit.app/)
+
+## About the project
+
+FuzzyDesk was developed as part of the Fuzzy Sets and Systems course at the University of Fribourg (Autumn 2026). The project explores how fuzzy logic can support IT personnel in prioritizing incidents when their urgency and impact are not always clear-cut.
+
+The application provides a structured way to assess incidents and recommends one of four priority levels: **Low, Medium, High or Critical**. It is intended to support human decision-making rather than replace it.
+
+## Using the application
+
+### Accounts and access
+
+The application has two workspaces, **Client** and **Developer**. Select the appropriate role on the sign-in page. When no users are configured in Streamlit Secrets, the following built-in demo accounts are available:
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Client | `client` | `client-demo` |
+| Developer | `developer` | `developer-demo` |
+
+You can also use the **Create account** tab to register your own account. In demo mode, either role can be selected. If custom accounts are configured, client registration remains available by default, while developer registration requires an administrator-provided code or a preconfigured developer account.
+
+### Client workspace: report an incident
+
+1. Open **New incident** and select *New incident* in the incident queue. Enter a title and description.
+2. Choose *Automatic suggestions* and click **Extract parameters**, or use *Manual assessment* to enter the values yourself. The automatic suggestions use predefined keywords and percentage extraction, not a language model.
+3. Review the severity, service criticality, affected users, urgency and main-service-blocked flag. Adjust any incorrect or missing values; displayed defaults are not extracted information.
+4. Confirm that you have reviewed the parameters and click **Evaluate incident**. The application displays the recommended priority, numerical score, computed importance (where applicable) and membership-function visualizations.
+5. Click **Submit incident** to add the incident to the shared board. Submitted incidents can be followed under **My incidents**.
+
+The incident queue also includes 20 predefined synthetic incidents that can be assessed without writing a new report.
+
+### Developer workspace: manage incidents
+
+Developers land on the **Incident board**, which ranks reported incidents by fuzzy priority score (highest first). They can report incidents themselves, search and filter the board, inspect individual incidents, change their status (Open, In progress or Resolved), delete incidents and export data to CSV.
+
+If the board is empty, use **Samples → Import sample incidents** to populate it with the 20 synthetic evaluation incidents. Resolved incidents may be hidden by the default status filter; adjust the filter to display them.
+
+### Explore the fuzzy system
+
+The **About** menu provides four pages:
+
+- **How it works:** Input parameters and inference workflow.
+- **Fuzzy model:** Membership functions and fuzzy rules of V3.
+- **Model evaluation:** Compare all three models on either evaluation dataset and export results.
+- **Model development:** Evolution of the model and rationale for selecting V3.
+
+### Prototype storage and limitations
+
+FuzzyDesk is an academic prototype, not a production incident-management platform. The current deployment does not use a dedicated hosted database. Instead, submitted incidents and newly registered accounts are stored in a temporary server-side SQLite database. They may be lost when the cloud application restarts, sleeps or is redeployed. If this happens, use the demo accounts again and re-import the sample incidents if needed.
+
+Demo accounts and the incident board are shared between visitors. Please use fictional incidents and do not enter confidential or personal information. For a more realistic demonstration, you can create separate client accounts, submit incidents and then sign in as a developer to manage them.
+
+## Fuzzy model and evaluation
+
+The final application uses **Extended V3**, a two-stage Mamdani fuzzy inference model implemented with `scikit-fuzzy` and centroid defuzzification:
+
+1. Severity, service criticality and the percentage of affected users are combined into an importance score.
+2. Importance and urgency are combined to produce a priority score between 0 and 10, which is mapped to a priority level.
+
+If the main business service is blocked, a crisp rule assigns the maximum priority score directly.
+
+The baseline and Extended V1 models are retained for comparison. The baseline and V3 both achieved 86% exact agreement with reference priorities on 21 development scenarios and 85% on 20 additional synthetic incidents. V3 was selected for its more structured inputs, not for superior classification accuracy.
+
+These results are preliminary: the datasets are synthetic, some inputs were estimated, the evaluation was not fully blind, and inter-technician consistency and automatic text extraction have not been formally evaluated.
+
+The previous [evaluation report](evaluation/Evaluation_Report.pdf) and [evaluation notebook](evaluation/IT_Incident_Prioritization_Group_improved.ipynb) document the model development and comparison.
+
+## Run locally
+
+Use Python 3.11 or newer. From the repository root, run the following commands in Windows PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -13,81 +79,43 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-If dependencies are already installed, simply restart Streamlit in the existing environment.
+Open the local URL displayed in the terminal.
 
-## Using the application
-Sign in as a **Client** or a **Developer** (choice at the top of the sign-in page).
+### Optional account and storage configuration
 
-- **Client** lands on *New incident*, reports incidents and sees the recommended priority, and finds their own reports under *My incidents*.
-- **Developer** lands on the *Incident board*: every reported incident ranked by fuzzy priority score (highest first), with priority, title, severity, affected users (%), urgency and service criticality as columns. Filter by priority or status, search, export to CSV, and select a row to open the incident, change its status (Open / In progress / Resolved) or delete it. Developers can also report incidents. *Samples* imports the 20 synthetic evaluation incidents.
-- **New incident** (formerly *Incident assessment*): select a synthetic incident or New incident. Automatic suggestions use local keyword and percentage extraction; review and adjust all parameters before evaluating. Missing or conflicting evidence is flagged; displayed defaults are not extracted values. Manual mode is also available. After evaluating a new incident, *Submit incident* adds it to the board.
-- **About** menu (top bar) and page footer:
-  - How it works (formerly Overview): final model and inference workflow.
-  - Fuzzy model: membership functions and rules of V3.
-  - Model evaluation: compare the three models on either evaluation dataset and export results.
-  - Model development: historical evolution and rationale for V3 selection.
+For local use, the default SQLite database (`data/fuzzydesk.db`, ignored by Git) is sufficient. No external database needs to be installed.
 
-The interface follows the system light/dark setting automatically.
+To configure your own accounts, copy [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example) to `.streamlit/secrets.toml` locally, or enter the corresponding settings under *App settings → Secrets* on Streamlit Community Cloud. The example documents password hashing (`python auth.py`), the session-signing secret, optional developer registration codes and sign-up settings. Never commit actual secrets.
 
-## Accounts
-Accounts are read from the Streamlit secrets: `.streamlit/secrets.toml` locally, or *App settings → Secrets* on Streamlit Community Cloud. See `.streamlit/secrets.toml.example`.
-
-```toml
-auth_secret = "a-long-random-string"   # python -c "import secrets; print(secrets.token_urlsafe(32))"
-
-[users.alice]
-name = "Alice Martin"
-role = "developer"                      # or "client"
-password_hash = "pbkdf2_sha256$..."     # generate with: python auth.py
-```
-
-### Creating accounts (sign-up)
-The sign-in page has a **Create account** tab. Signed-up accounts are stored in the app database (the same one as incidents, see below), so on Streamlit Community Cloud you need a hosted database for them to survive restarts.
-
-- **Demo mode** (no `[users]` in the secrets): anyone can sign up as a client or a developer.
-- **With `[users]` configured**: anyone can sign up as a client. Developer sign-up needs a code you choose; without it, developer accounts can only be added in the secrets.
-
-```toml
-developer_signup_code = "pick-a-long-code"   # share it only with your developers
-allow_signup = true                          # set to false to hide the sign-up form
-```
-
-Without a `[users]` section the app runs in **demo mode** with `client` / `client-demo` and `developer` / `developer-demo`, shown on the sign-in page. Configure real accounts before sharing the link publicly. Developer accounts can also sign in as a client; client accounts cannot open the developer workspace. Sign-in lasts 12 hours and survives page reloads (signed cookie).
-
-## Incident storage
-Reported incidents and signed-up accounts are stored in a local SQLite file (`data/fuzzydesk.db`, git-ignored). Locally this is all you need. On Streamlit Community Cloud this file is wiped whenever the app restarts, sleeps or is redeployed. To keep incidents and accounts permanently, create a free hosted Postgres database (e.g. Supabase or Neon; `psycopg2-binary` is already in `requirements.txt`) and add this to the secrets:
+Persistent cloud storage can optionally be enabled through a hosted PostgreSQL database:
 
 ```toml
 [database]
 url = "postgresql+psycopg2://user:password@host:5432/dbname"
 ```
 
-The tables are created automatically on first start.
+Database tables are created automatically. This configuration is optional and is not needed to test the prototype.
 
-## Deploy on Streamlit Community Cloud
-1. Push this repository to GitHub.
-2. On https://share.streamlit.io choose *Create app → Deploy a public app from GitHub*, pick the repository and branch, and set *Main file path* to `app.py`.
-3. Under *Advanced settings*, choose Python 3.11 or newer and paste your accounts (and optionally `[database]`) into *Secrets*.
-4. Deploy. `.streamlit/config.toml` (theme) and `requirements.txt` next to `app.py` are picked up automatically.
+To deploy another instance on [Streamlit Community Cloud](https://share.streamlit.io/), select this repository, set the main file to `app.py`, choose Python 3.11 or newer and provide any optional secrets. Dependencies are installed from `requirements.txt`.
 
-If the app is already deployed, pushing to the deployed branch redeploys it; you only need to add the secrets in the app settings.
+## Repository structure
 
-## Files
-- app.py: Streamlit entry point: sign-in gate, role-based navigation, layout.
-- views.py: page contents (new incident, incident board, my incidents, about pages).
-- core.py: rule-based text preprocessing and V3 assessment helper (logic unchanged, moved from app.py).
-- auth.py: sign-in, sign-up, roles and password hashing (`python auth.py` prints a hash).
-- storage.py: incident and account database (SQLite by default, any SQLAlchemy URL via secrets).
-- ui.py: styles, header, footer, badges and theme-aware membership-function charts.
-- .streamlit/config.toml: light and dark theme. static/: logo.
-- model.py: existing notebook inference definitions; unchanged in this update.
-- Original_Model.ipynb: original notebook.
-- Model_Notebook.ipynb: notebook with corrected dataset filename.
-- Evaluation_Dataset.xlsx: supplied 20 synthetic incidents.
-- Evaluation_Report.pdf: original group evaluation report.
-- requirements.txt: dependencies.
+```text
+app.py                   Application entry point
+views.py                 Application pages
+model.py                 Fuzzy models and inference rules
+core.py                  Incident assessment and text extraction
+ui.py                    Interface components and visualizations
+auth.py                  Authentication and user accounts
+storage.py               Database management
+Evaluation_Dataset.xlsx  Dataset used by the application
+requirements.txt         Python dependencies
+.streamlit/              Streamlit configuration and secrets example
+static/                  Visual assets
+evaluation/              Previous evaluation deliverable
+  archive/               Historical notebooks and Dockerfile
+```
 
-## Evaluation and limitations
-The 21 development scenarios and 20 additional synthetic incidents yielded exact-match rates of 86% and 85% for both baseline and V3, respectively (report Table 1). These are agreements with provisional reference priorities, not validated real-world accuracy. Extended inputs were estimated, evaluation was not fully blind, sensitivity issues remain, and inter-technician consistency has not been measured. The rule-based text extraction is an unvalidated convenience layer, not fuzzy inference or a language model. No ServiceNow integration is included.
+## Authors
 
-Validation: updated Python source syntax checked; full runtime regression testing remains necessary on the user's computer. The original evaluation report is retained unchanged.
+Alec Imhof, Elise Hoimyr, Sara Faggella and Sampson Twene.
