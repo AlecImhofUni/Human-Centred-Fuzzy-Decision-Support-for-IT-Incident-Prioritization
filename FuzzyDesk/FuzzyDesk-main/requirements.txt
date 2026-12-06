@@ -1,0 +1,9 @@
+streamlit>=1.30
+numpy
+scipy
+scikit-fuzzy>=0.5
+networkx
+matplotlib
+pandas
+openpyxl
+packaging
